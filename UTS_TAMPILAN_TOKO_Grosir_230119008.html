@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LOTTE Mart - Web Service Penjualan</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f0f2f5; color: #333; }
+
+    header {
+      background: linear-gradient(135deg, #c00, #800);
+      color: white; padding: 20px 30px;
+      display: flex; align-items: center; gap: 15px;
+    }
+    header h1 { font-size: 1.6rem; }
+    header p  { font-size: 0.85rem; opacity: 0.85; }
+
+    .tabs {
+      display: flex; background: #222; overflow-x: auto;
+    }
+    .tabs button {
+      padding: 12px 22px; background: none; border: none;
+      color: #aaa; cursor: pointer; font-size: 0.9rem; white-space: nowrap;
+      transition: 0.2s;
+    }
+    .tabs button.active, .tabs button:hover {
+      background: #c00; color: white;
+    }
+
+    .container { max-width: 1000px; margin: 25px auto; padding: 0 15px; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: white; border-radius: 10px;
+      padding: 20px; margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .card h2 { color: #c00; margin-bottom: 15px; font-size: 1.1rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th { background: #c00; color: white; padding: 10px; text-align: left; }
+    td { padding: 10px; border-bottom: 1px solid #eee; }
+    tr:hover td { background: #fff5f5; }
+
+    .badge {
+      padding: 3px 10px; border-radius: 20px;
+      font-size: 0.78rem; font-weight: bold;
+    }
+    .badge.ada    { background: #d4edda; color: #155724; }
+    .badge.habis  { background: #f8d7da; color: #721c24; }
+
+    form label   { display: block; margin-bottom: 4px; font-size: 0.85rem; font-weight: bold; }
+    form input, form select {
+      width: 100%; padding: 9px; margin-bottom: 12px;
+      border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;
+    }
+    form input:focus, form select:focus { outline: none; border-color: #c00; }
+
+    .btn {
+      padding: 10px 22px; border: none; border-radius: 6px;
+      cursor: pointer; font-size: 0.9rem; font-weight: bold; transition: 0.2s;
+    }
+    .btn-red   { background: #c00; color: white; }
+    .btn-red:hover   { background: #a00; }
+    .btn-green { background: #28a745; color: white; }
+    .btn-green:hover { background: #1e7e34; }
+
+    .alert {
+      padding: 12px 16px; border-radius: 6px;
+      margin-top: 10px; font-size: 0.9rem;
+    }
+    .alert.success { background: #d4edda; color: #155724; }
+    .alert.error   { background: #f8d7da; color: #721c24; }
+
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px;
+    }
+    .stat-box {
+      background: white; border-radius: 10px; padding: 18px; text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-top: 4px solid #c00;
+    }
+    .stat-box .val { font-size: 2rem; font-weight: bold; color: #c00; }
+    .stat-box .lbl { font-size: 0.8rem; color: #666; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<header style="
+  background: linear-gradient(135deg, #cc0000 0%, #990000 60%, #6b0000 100%);
+  color: white;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  height: 130px;
+">
+
+  <!-- ===== ILUSTRASI SWALAYAN SVG ===== -->
+  <svg style="position:absolute;bottom:0;right:0;height:130px;opacity:0.35;"
+    viewBox="0 0 520 130" xmlns="http://www.w3.org/2000/svg">
+
+    <!-- Gedung utama -->
+    <rect x="80" y="30" width="260" height="100" fill="white"/>
+    <!-- Atap gedung -->
+    <polygon points="60,30 420,30 400,10 80,10" fill="white" opacity="0.8"/>
+    <!-- Tulisan LOTTE di gedung -->
+    <rect x="130" y="38" width="160" height="22" fill="#cc0000" opacity="0.9"/>
+
+    <!-- Pintu masuk otomatis -->
+    <rect x="175" y="75" width="35" height="55" fill="#aad4f5"/>
+    <rect x="212" y="75" width="35" height="55" fill="#aad4f5"/>
+    <line x1="212" y1="75" x2="212" y2="130" stroke="white" stroke-width="2"/>
+    <!-- Garis pintu -->
+    <rect x="170" y="72" width="90" height="5" fill="#888"/>
+
+    <!-- Jendela kiri -->
+    <rect x="100" y="65" width="55" height="40" fill="#aad4f5" opacity="0.8"/>
+    <line x1="127" y1="65" x2="127" y2="105" stroke="white" stroke-width="1.5"/>
+    <line x1="100" y1="85" x2="155" y2="85" stroke="white" stroke-width="1.5"/>
+
+    <!-- Jendela kanan -->
+    <rect x="270" y="65" width="55" height="40" fill="#aad4f5" opacity="0.8"/>
+    <line x1="297" y1="65" x2="297" y2="105" stroke="white" stroke-width="1.5"/>
+    <line x1="270" y1="85" x2="325" y2="85" stroke="white" stroke-width="1.5"/>
+
+    <!-- Gedung samping kanan -->
+    <rect x="340" y="50" width="120" height="80" fill="white" opacity="0.7"/>
+    <rect x="355" y="58" width="88" height="15" fill="#cc0000" opacity="0.7"/>
+    <rect x="360" y="80" width="30" height="50" fill="#aad4f5" opacity="0.6"/>
+    <rect x="400" y="80" width="30" height="50" fill="#aad4f5" opacity="0.6"/>
+
+    <!-- Gedung samping kiri -->
+    <rect x="0" y="55" width="85" height="75" fill="white" opacity="0.5"/>
+    <rect x="8" y="63" width="68" height="12" fill="#cc0000" opacity="0.6"/>
+    <rect x="15" y="82" width="25" height="48" fill="#aad4f5" opacity="0.5"/>
+    <rect x="50" y="82" width="25" height="48" fill="#aad4f5" opacity="0.5"/>
+
+    <!-- Tiang bendera -->
+    <line x1="210" y1="10" x2="210" y2="-5" stroke="white" stroke-width="2"/>
+    <polygon points="210,-5 230,-10 210,-15" fill="white"/>
+
+    <!-- Lampu parkir -->
+    <line x1="155" y1="130" x2="155" y2="95" stroke="#ccc" stroke-width="3"/>
+    <circle cx="155" cy="93" r="5" fill="yellow" opacity="0.8"/>
+    <line x1="360" y1="130" x2="360" y2="95" stroke="#ccc" stroke-width="3"/>
+    <circle cx="360" cy="93" r="5" fill="yellow" opacity="0.8"/>
+
+    <!-- Jalan / trotoar -->
+    <rect x="0" y="125" width="520" height="5" fill="white" opacity="0.3"/>
+    <!-- Garis zebra cross -->
+    <rect x="175" y="125" width="10" height="5" fill="white" opacity="0.5"/>
+    <rect x="190" y="125" width="10" height="5" fill="white" opacity="0.5"/>
+    <rect x="205" y="125" width="10" height="5" fill="white" opacity="0.5"/>
+    <rect x="220" y="125" width="10" height="5" fill="white" opacity="0.5"/>
+    <rect x="235" y="125" width="10" height="5" fill="white" opacity="0.5"/>
+  </svg>
+
+  <!-- Dekorasi lingkaran -->
+  <div style="position:absolute;top:-50px;left:-30px;width:180px;height:180px;
+    background:rgba(255,255,255,0.06);border-radius:50%;"></div>
+  <div style="position:absolute;bottom:-40px;left:200px;width:120px;height:120px;
+    background:rgba(255,255,255,0.04);border-radius:50%;"></div>
+
+  <!-- Konten teks header -->
+  <div style="position:relative;z-index:1;display:flex;align-items:center;
+    gap:16px;padding:22px 30px;height:100%;">
+
+    <!-- Logo bulat -->
+    <div style="
+      width:70px;height:70px;
+      background:white;
+      border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 4px 14px rgba(0,0,0,0.35);
+      flex-shrink:0;
+    ">
+      <svg width="52" height="52" viewBox="0 0 52 52">
+        <circle cx="26" cy="26" r="24" fill="#cc0000"/>
+        <g fill="white">
+          <!-- Badan keranjang -->
+          <path d="M11 15h4l5 15h14l4-12H18" stroke="white" stroke-width="1.5"
+            fill="none" stroke-linejoin="round"/>
+          <!-- Roda -->
+          <circle cx="22" cy="33" r="2.5"/>
+          <circle cx="33" cy="33" r="2.5"/>
+          <!-- Pegangan -->
+          <path d="M15 15 L12 9" stroke="white" stroke-width="2"
+            stroke-linecap="round" fill="none"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Teks -->
+    <div>
+      <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
+        <span style="font-size:2.1rem;font-weight:900;letter-spacing:-1px;
+          text-shadow:2px 3px 8px rgba(0,0,0,0.4);">LOTTE</span>
+        <span style="font-size:2.1rem;font-weight:300;letter-spacing:3px;
+          text-shadow:2px 3px 8px rgba(0,0,0,0.4);">Mart</span>
+      </div>
+      <div style="font-size:0.83rem;opacity:0.85;letter-spacing:0.8px;margin-top:1px;">
+        Sistem Manajemen Produk &amp; Stok Terpusat
+      </div>
+    </div>
+  </div>
+
+</header>
+
+<div class="tabs">
+  <button class="active" onclick="showPanel('customer', this)">👤 Customer</button>
+  <button onclick="showPanel('pegawai', this)">🧑‍💼 Pegawai</button>
+  <button onclick="showPanel('admin', this)">⚙️ Admin</button>
+</div>
+
+<div class="container">
+
+  <!-- ===== PANEL CUSTOMER ===== -->
+  <div id="customer" class="panel active">
+    <div class="card">
+      <h2>📦 Stok Produk LOTTE Mart</h2>
+      <p style="margin-bottom:12px;font-size:0.85rem;color:#666;">
+        Data stok barang yang tersedia saat ini.
+      </p>
+      <button class="btn btn-red" onclick="loadProduk('tbl-customer')">🔄 Muat Data</button>
+      <br><br>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Nama Produk</th><th>Kategori</th><th>Harga</th><th>Stok</th></tr>
+        </thead>
+        <tbody id="tbl-customer"><tr><td colspan="5" style="text-align:center;color:#999;">Klik "Muat Data" untuk melihat produk</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== PANEL PEGAWAI ===== -->
+  <div id="pegawai" class="panel">
+    <div class="stat-grid" id="stat-grid"></div>
+    <div class="card" style="margin-top:15px;">
+      <h2>📋 Daftar Produk</h2>
+      <button class="btn btn-red" onclick="loadProdukPegawai()">🔄 Refresh Data</button>
+      <br><br>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Nama Produk</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Status</th></tr>
+        </thead>
+        <tbody id="tbl-pegawai"><tr><td colspan="6" style="text-align:center;color:#999;">Klik "Refresh Data"</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== PANEL ADMIN ===== -->
+  <div id="admin" class="panel">
+    <div class="card">
+      <h2>➕ Tambah Produk Baru</h2>
+      <form onsubmit="tambahProduk(event)">
+        <label>Nama Produk</label>
+        <input type="text" id="inp-nama" placeholder="Contoh: Indomie Goreng 85g" required />
+        <label>Kategori</label>
+        <select id="inp-kategori">
+          <option>Sembako</option>
+          <option>Kebersihan</option>
+          <option>Minuman</option>
+          <option>Makanan</option>
+          <option>Lainnya</option>
+        </select>
+        <label>Harga (Rp)</label>
+        <input type="number" id="inp-harga" placeholder="Contoh: 3500" required />
+        <label>Stok Awal</label>
+        <input type="number" id="inp-stok" placeholder="Contoh: 100" required />
+        <button type="submit" class="btn btn-green">💾 Simpan Produk</button>
+      </form>
+      <div id="msg-tambah"></div>
+    </div>
+
+    <div class="card">
+      <h2>🔄 Update Stok Produk</h2>
+      <label>ID Produk</label>
+      <input type="text" id="upd-id" placeholder="Contoh: P001" style="padding:9px;width:100%;border:1px solid #ddd;border-radius:6px;margin-bottom:10px;" />
+      <label>Stok Baru</label>
+      <input type="number" id="upd-stok" placeholder="Jumlah stok baru" style="padding:9px;width:100%;border:1px solid #ddd;border-radius:6px;margin-bottom:12px;" />
+      <button class="btn btn-red" onclick="updateStok()">📝 Update Stok</button>
+      <div id="msg-update"></div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+ 
+  const API = 'UTS_TOKO_Grosir_230119008.php';
+
+  function showPanel(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function formatRp(n) {
+    return 'Rp ' + parseInt(n).toLocaleString('id-ID');
+  }
+
+  // ---- Customer: tampilkan stok ----
+  async function loadProduk(tbId) {
+    const tbody = document.getElementById(tbId);
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center">⏳ Memuat data...</td></tr>';
+    try {
+      const res  = await fetch(API + '?action=get_all');
+      const json = await res.json();
+      if (json.status === 'success') {
+        tbody.innerHTML = json.data.map(p => `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.nama}</td>
+            <td>${p.kategori}</td>
+            <td>${formatRp(p.harga)}</td>
+            <td>
+              <span class="badge ${p.stok > 0 ? 'ada' : 'habis'}">
+                ${p.stok > 0 ? p.stok + ' unit' : 'Habis'}
+              </span>
+            </td>
+          </tr>`).join('');
+      }
+    } catch(e) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:red;">
+        ⚠️ Gagal terhubung ke API. Pastikan file PHP berjalan di localhost.</td></tr>`;
+    }
+  }
+
+  // ---- Pegawai: tampilkan + statistik ----
+  async function loadProdukPegawai() {
+    const tbody = document.getElementById('tbl-pegawai');
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center">⏳ Memuat...</td></tr>';
+    try {
+      const res  = await fetch(API + '?action=get_all');
+      const json = await res.json();
+      if (json.status === 'success') {
+        const data = json.data;
+        tbody.innerHTML = data.map(p => `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.nama}</td>
+            <td>${p.kategori}</td>
+            <td>${formatRp(p.harga)}</td>
+            <td>${p.stok}</td>
+            <td><span class="badge ${p.stok > 0 ? 'ada' : 'habis'}">
+              ${p.stok > 10 ? '✅ Cukup' : p.stok > 0 ? '⚠️ Menipis' : '❌ Habis'}
+            </span></td>
+          </tr>`).join('');
+
+        // Statistik
+        const totalProduk = data.length;
+        const stokHabis   = data.filter(p => p.stok === 0).length;
+        const totalStok   = data.reduce((s, p) => s + p.stok, 0);
+        const totalNilai  = data.reduce((s, p) => s + p.harga * p.stok, 0);
+        document.getElementById('stat-grid').innerHTML = `
+          <div class="stat-box"><div class="val">${totalProduk}</div><div class="lbl">Total Produk</div></div>
+          <div class="stat-box"><div class="val">${totalStok}</div><div class="lbl">Total Unit Stok</div></div>
+          <div class="stat-box"><div class="val">${stokHabis}</div><div class="lbl">Produk Habis</div></div>
+          <div class="stat-box"><div class="val" style="font-size:1.1rem">${formatRp(totalNilai)}</div><div class="lbl">Nilai Inventori</div></div>`;
+      }
+    } catch(e) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:red;text-align:center">
+        ⚠️ Gagal konek ke API</td></tr>`;
+    }
+  }
+
+  // ---- Admin: tambah produk ----
+  async function tambahProduk(e) {
+    e.preventDefault();
+    const body = {
+      nama     : document.getElementById('inp-nama').value,
+      kategori : document.getElementById('inp-kategori').value,
+      harga    : document.getElementById('inp-harga').value,
+      stok     : document.getElementById('inp-stok').value
+    };
+    try {
+      const res  = await fetch(API + '?action=tambah', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify(body)
+      });
+      const json = await res.json();
+      const el   = document.getElementById('msg-tambah');
+      el.innerHTML = `<div class="alert ${json.status === 'success' ? 'success' : 'error'}">
+        ${json.message}</div>`;
+    } catch(e) {
+      document.getElementById('msg-tambah').innerHTML =
+        '<div class="alert error">⚠️ Gagal terhubung ke API</div>';
+    }
+  }
+
+  // ---- Admin: update stok ----
+  async function updateStok() {
+    const id   = document.getElementById('upd-id').value;
+    const stok = document.getElementById('upd-stok').value;
+    if (!id || !stok) { alert('ID dan stok wajib diisi!'); return; }
+    try {
+      const res  = await fetch(API + '?action=update_stok', {
+        method : 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify({ id, stok })
+      });
+      const json = await res.json();
+      const el   = document.getElementById('msg-update');
+      el.innerHTML = `<div class="alert ${json.status === 'success' ? 'success' : 'error'}">
+        ${json.message}</div>`;
+    } catch(e) {
+      document.getElementById('msg-update').innerHTML =
+        '<div class="alert error">⚠️ Gagal terhubung ke API</div>';
+    }
+  }
+</script>
+
+</body>
+</html>
